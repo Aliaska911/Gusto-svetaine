@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineWorld – Filmų Pasaulis</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #e8c96b;
+      --dark: #0d0d0d;
+      --deep: #1a1008;
+      --card-bg: #1c1710;
+      --text: #f0e8d5;
+      --muted: #9e8e70;
+      --red: #c0392b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--dark);
+      color: var(--text);
+      font-family: 'Lora', serif;
+      line-height: 1.7;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 500px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.2) 40%, rgba(13,13,13,1) 100%),
+        url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1600&q=80') center/cover no-repeat;
+      z-index: 0;
+    }
+
+    /* film-strip top decoration */
+    .filmstrip {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 28px;
+      background: #111;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 16px;
+      z-index: 10;
+    }
+    .filmstrip span {
+      display: inline-block;
+      width: 20px; height: 14px;
+      border: 2px solid #333;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 38px 60px 0;
+      gap: 36px;
+    }
+
+    nav a {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 3px;
+      color: var(--text);
+      text-decoration: none;
+      transition: color 0.25s;
+      position: relative;
+    }
+    nav a::after {
+      content: '';
+      position: absolute;
+      left: 0; bottom: -4px;
+      width: 0; height: 2px;
+      background: var(--gold);
+      transition: width 0.3s;
+    }
+    nav a:hover { color: var(--gold); }
+    nav a:hover::after { width: 100%; }
+
+    .header-content {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 60px;
+    }
+
+    .header-eyebrow {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 8px;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 10vw, 9rem);
+      line-height: 0.92;
+      color: #fff;
+      text-shadow: 0 4px 30px rgba(0,0,0,0.8);
+    }
+
+    h1 span { color: var(--gold); }
+
+    .header-sub {
+      margin-top: 20px;
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 420px;
+      font-style: italic;
+    }
+
+    /* ─── SECTIONS ─── */
+    section {
+      padding: 90px 60px;
+    }
+
+    .section-label {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 6px;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      color: #fff;
+      margin-bottom: 36px;
+      line-height: 1;
+    }
+
+    /* ─── APIE ─── */
+    #apie {
+      background: var(--deep);
+      border-top: 1px solid #2a2010;
+    }
+
+    .apie-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: start;
+    }
+
+    .apie-text p {
+      margin-bottom: 16px;
+      color: #c8b99a;
+    }
+
+    .apie-img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      border-radius: 4px;
+      box-shadow: 12px 12px 0 var(--gold);
+      transition: transform 0.4s, box-shadow 0.4s;
+    }
+    .apie-img:hover {
+      transform: translate(-5px, -5px);
+      box-shadow: 17px 17px 0 var(--gold);
+    }
+
+    /* stat row */
+    .stats {
+      display: flex;
+      gap: 40px;
+      margin-top: 36px;
+    }
+    .stat { text-align: left; }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.6rem;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* ─── POPULIARIAUSI FILMAI ─── */
+    #filmai {
+      background: var(--dark);
+      border-top: 1px solid #2a2010;
+    }
+
+    .filmai-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .filmas-card {
+      background: var(--card-bg);
+      border: 1px solid #2a2010;
+      border-left: 3px solid var(--gold);
+      padding: 24px;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .filmas-card:hover {
+      transform: translateY(-4px);
+      border-left-color: #fff;
+    }
+
+    .filmas-rank {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.2rem;
+      color: var(--gold);
+      opacity: 0.4;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .filmas-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.25rem;
+      letter-spacing: 1px;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .filmas-meta {
+      font-size: 0.75rem;
+      color: var(--gold);
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .filmas-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* ─── ĮDOMŪS FAKTAI ─── */
+    #faktai {
+      background: var(--deep);
+      border-top: 1px solid #2a2010;
+    }
+
+    .faktai-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .faktas-card {
+      background: var(--card-bg);
+      border: 1px solid #2a2010;
+      border-radius: 3px;
+      padding: 28px 24px;
+      transition: transform 0.25s, background 0.25s;
+    }
+    .faktas-card:hover {
+      transform: translateY(-4px);
+      background: #221a0e;
+    }
+
+    .faktas-icon {
+      font-size: 2rem;
+      margin-bottom: 14px;
+    }
+
+    .faktas-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .faktas-text {
+      font-size: 0.88rem;
+      color: #c8b99a;
+      line-height: 1.65;
+    }
+
+    /* ─── GALERIJA ─── */
+    #galerija {
+      background: var(--dark);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      aspect-ratio: 2/3;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.08);
+    }
+
+    .gallery-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 55%);
+      opacity: 0;
+      transition: opacity 0.35s;
+      display: flex;
+      align-items: flex-end;
+      padding: 18px;
+    }
+
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+    .gallery-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.15rem;
+      letter-spacing: 2px;
+      color: #fff;
+    }
+
+    .gallery-year {
+      font-size: 0.75rem;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    /* ─── KONTAKTAI ─── */
+    #kontaktai {
+      background: var(--deep);
+      border-top: 1px solid #2a2010;
+    }
+
+    .kontaktai-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+    }
+
+    .contact-block h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 3px;
+      color: var(--gold);
+      margin-bottom: 22px;
+    }
+
+    .contact-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .contact-icon {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .contact-item a {
+      color: var(--text);
+      text-decoration: none;
+      transition: color 0.25s;
+    }
+    .contact-item a:hover { color: var(--gold); }
+
+    .social-links {
+      display: flex;
+      gap: 14px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .social-btn {
+      display: inline-block;
+      padding: 8px 22px;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 3px;
+      text-decoration: none;
+      transition: background 0.25s, color 0.25s;
+    }
+    .social-btn:hover {
+      background: var(--gold);
+      color: var(--dark);
+    }
+
+    .map-frame {
+      width: 100%;
+      height: 280px;
+      border: none;
+      border-radius: 3px;
+      filter: grayscale(60%) contrast(1.1);
+      transition: filter 0.3s;
+    }
+    .map-frame:hover { filter: grayscale(0%) contrast(1); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: #080808;
+      border-top: 1px solid #222;
+      padding: 40px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 4px;
+      color: var(--gold);
+    }
+
+    .footer-copy {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .footer-tagline {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* ─── LIGHTBOX ─── */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.92);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      cursor: zoom-out;
+    }
+    .lightbox.active { display: flex; }
+
+    .lightbox-img {
+      max-width: 90vw;
+      max-height: 85vh;
+      object-fit: contain;
+      border-radius: 3px;
+      box-shadow: 0 0 60px rgba(0,0,0,0.8);
+      animation: zoomIn 0.25s ease;
+    }
+
+    @keyframes zoomIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+
+    .lightbox-caption {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+    }
+    .lightbox-caption .gallery-title { font-size: 1.4rem; }
+    .lightbox-caption .gallery-year  { font-size: 0.9rem; margin-top: 4px; }
+
+    .lightbox-close {
+      position: absolute;
+      top: 24px; right: 32px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      color: var(--muted);
+      cursor: pointer;
+      letter-spacing: 2px;
+      transition: color 0.2s;
+    }
+    .lightbox-close:hover { color: var(--gold); }
+
+    .lightbox-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 2.5rem;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 16px;
+      transition: color 0.2s;
+      user-select: none;
+    }
+    .lightbox-arrow:hover { color: var(--gold); }
+    .lightbox-arrow.prev { left: 20px; }
+    .lightbox-arrow.next { right: 20px; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      section { padding: 60px 24px; }
+      nav { padding: 38px 24px 0; gap: 20px; }
+      .header-content { padding: 0 24px; }
+      .apie-grid, .kontaktai-grid { grid-template-columns: 1fr; }
+      footer { padding: 30px 24px; flex-direction: column; text-align: center; }
+      .stats { gap: 24px; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-bg"></div>
+  <div class="filmstrip">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <nav>
+    <a href="#apie">Apie</a>
+    <a href="#filmai">Filmai</a>
+    <a href="#faktai">Faktai</a>
+    <a href="#galerija">Galerija</a>
+    <a href="#kontaktai">Kontaktai</a>
+  </nav>
+  <div class="header-content">
+    <p class="header-eyebrow">✦ Filmų enciklopedija ✦</p>
+    <h1>Cine<span>World</span></h1>
+    <p class="header-sub">Geriausi filmai, atrinkti su aistra. Nuo klasikos iki šiuolaikinių šedevrų.</p>
+  </div>
+</header>
+
+<!-- APIE -->
+<section id="apie">
+  <p class="section-label">01 — Apie mus</p>
+  <div class="apie-grid">
+    <div class="apie-text">
+      <h2>Mūsų meilė filmams</h2>
+      <p>CineWorld – tai vieta, kur kinas tampa gyvenimo būdu. Mes tikime, kad kiekvienas filmas yra kelionė į kitą pasaulį, kurioje gali patirti jausmus, kurių kasdieniame gyvenime nepajustum.</p>
+      <p>Nuo 2010 metų renkame, analizuojame ir pristatome geriausius filmus iš viso pasaulio. Mūsų komanda susideda iš entuziastingų kino mylėtojų, kurie kiekvieną dieną leidžia kino salėje arba prie ekrano.</p>
+      <p>Čia rasite ne tik Holivudo blokbasterius, bet ir mažai žinomus Europos arthouse filmus, įspūdingas Azijos kinematografijos perlus bei klasikinius Amerikos kino šedevrus.</p>
+      <p>Mūsų tikslas – padėti jums atrasti filmus, kurie paliks pėdsaką širdyje. Kiekvienai numood'ai, kiekvienai progai ir kiekvienai gyvenimo akimirkai – mes turime tinkamą filmą.</p>
+      <p>Prisijunkite prie mūsų bendruomenės ir tapkite dalimi šeimos, kuri gyvena kinu ir dėl kino. Čia kiekvienas ras sau artimą kampelį didžiajame filmų pasaulyje.</p>
+      <div class="stats">
+        <div class="stat"><div class="stat-num">1 200+</div><div class="stat-label">Filmų apžvalgų</div></div>
+        <div class="stat"><div class="stat-num">15+</div><div class="stat-label">Metų patirtis</div></div>
+        <div class="stat"><div class="stat-num">48K</div><div class="stat-label">Lankytojų per mėn.</div></div>
+      </div>
+    </div>
+    <div>
+      <img
+        class="apie-img"
+        src="https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=800&q=80"
+        alt="Kino salė"
+      />
+    </div>
+  </div>
+</section>
+
+<!-- POPULIARIAUSI FILMAI -->
+<section id="filmai">
+  <p class="section-label">02 — Top sąrašas</p>
+  <h2>Populiariausi filmai</h2>
+  <div class="filmai-grid">
+
+    <div class="filmas-card">
+      <div class="filmas-rank">01</div>
+      <div class="filmas-info">
+        <div class="filmas-title">Šešėlių valdovas</div>
+        <div class="filmas-meta">2003 · Fantastika · ⭐ 9.0</div>
+        <p class="filmas-desc">Epinis nuotykių filmas, tapęs kino klasika. Draugystės, drąsos ir vilties istorija.</p>
+      </div>
+    </div>
+
+    <div class="filmas-card">
+      <div class="filmas-rank">02</div>
+      <div class="filmas-info">
+        <div class="filmas-title">Tamsos riteris</div>
+        <div class="filmas-meta">2008 · Trileris · ⭐ 9.0</div>
+        <p class="filmas-desc">Legendinis superherojų filmas su nepamirštamu antagonistu. Kino kūrinys, viršijantis žanro ribas.</p>
+      </div>
+    </div>
+
+    <div class="filmas-card">
+      <div class="filmas-rank">03</div>
+      <div class="filmas-info">
+        <div class="filmas-title">Pradžia</div>
+        <div class="filmas-meta">2010 · Mokslinė fantastika · ⭐ 8.8</div>
+        <p class="filmas-desc">Minčių vagystė sapnuose – įspūdingas mokslinės fantastikos šedevras apie sąmonės gylį.</p>
+      </div>
+    </div>
+
+    <div class="filmas-card">
+      <div class="filmas-rank">04</div>
+      <div class="filmas-info">
+        <div class="filmas-title">Pulp Fiction</div>
+        <div class="filmas-meta">1994 · Drama · ⭐ 8.9</div>
+        <p class="filmas-desc">Tarantino šedevras – intrigos, humoro ir stiliaus pilnas filmas, pakeitęs modernų kiną.</p>
+      </div>
+    </div>
+
+    <div class="filmas-card">
+      <div class="filmas-rank">05</div>
+      <div class="filmas-info">
+        <div class="filmas-title">Interstellar</div>
+        <div class="filmas-meta">2014 · Sci-Fi · ⭐ 8.7</div>
+        <p class="filmas-desc">Kelionė per kosmosą ir laiką – vizualiai stulbinantis filmas apie meilę ir išlikimą.</p>
+      </div>
+    </div>
+
+    <div class="filmas-card">
+      <div class="filmas-rank">06</div>
+      <div class="filmas-info">
+        <div class="filmas-title">Forrest Gump</div>
+        <div class="filmas-meta">1994 · Drama · ⭐ 8.8</div>
+        <p class="filmas-desc">Vieno žmogaus gyvenimo kelionė per Amerikos istoriją – šiltas ir jaudinantis filmas.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ĮDOMŪS FAKTAI -->
+<section id="faktai">
+  <p class="section-label">03 — Ar žinojai?</p>
+  <h2>Įdomūs faktai apie kiną</h2>
+  <div class="faktai-grid">
+
+    <div class="faktas-card">
+      <div class="faktas-icon">🎬</div>
+      <div class="faktas-title">Pirmasis filmas</div>
+      <p class="faktas-text">Pirmasis kino filmas pasaulyje buvo sukurtas 1888 metais. Jis truko vos 2 sekundes ir vaizduoja žmones einančius sodu.</p>
+    </div>
+
+    <div class="faktas-card">
+      <div class="faktas-icon">🏆</div>
+      <div class="faktas-title">Oskarų rekordas</div>
+      <p class="faktas-text">Filmas „Ben-Hur" (1959) laimėjo 11 Oskarų – rekordas, kurį pasiekė ir „Titanikas" bei „Valdovų sugrįžimas".</p>
+    </div>
+
+    <div class="faktas-card">
+      <div class="faktas-icon">🎥</div>
+      <div class="faktas-title">Kasmet pasaulyje</div>
+      <p class="faktas-text">Kasmet pasaulyje sukuriama daugiau nei 10 000 pilnametražių filmų. Indija gamina daugiausiai – apie 2 000 per metus.</p>
+    </div>
+
+    <div class="faktas-card">
+      <div class="faktas-icon">💰</div>
+      <div class="faktas-title">Brangiausias filmas</div>
+      <p class="faktas-text">„Pirates of the Caribbean: On Stranger Tides" (2011) buvo brangiausias filmas istorijoje – kainavo apie 379 milijonus dolerių.</p>
+    </div>
+
+    <div class="faktas-card">
+      <div class="faktas-icon">⏱</div>
+      <div class="faktas-title">Ilgiausias filmas</div>
+      <p class="faktas-text">Ilgiausias kada nors sukurtas filmas trunka 85 valandas. Jis vadinasi „Logistics" ir buvo sukurtas 2012 metais.</p>
+    </div>
+
+    <div class="faktas-card">
+      <div class="faktas-icon">🌍</div>
+      <div class="faktas-title">Kinas vienija pasaulį</div>
+      <p class="faktas-text">Kinas yra viena populiariausių pramogų formų pasaulyje – kasmet kino teatrus aplanko daugiau nei 30 milijardų žmonių.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- GALERIJA -->
+<section id="galerija">
+  <p class="section-label">04 — Galerija</p>
+  <h2>Ikonikos scenos</h2>
+  <div class="gallery-grid">
+
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600&q=80" alt="Kinas 1" />
+      <div class="gallery-overlay">
+        <div><div class="gallery-title">Kino Magija</div><div class="gallery-year">1994</div></div>
+      </div>
+    </div>
+
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1596727147705-61a532a659bd?w=600&q=80" alt="Kinas 2" />
+      <div class="gallery-overlay">
+        <div><div class="gallery-title">Herojų Pasaulis</div><div class="gallery-year">2008</div></div>
+      </div>
+    </div>
+
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1574267432553-4b4628081c31?w=600&q=80" alt="Kinas 3" />
+      <div class="gallery-overlay">
+        <div><div class="gallery-title">Naktinis Miestas</div><div class="gallery-year">2016</div></div>
+      </div>
+    </div>
+
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1535016120720-40c646be5580?w=600&q=80" alt="Kinas 4" />
+      <div class="gallery-overlay">
+        <div><div class="gallery-title">Ateities Vizija</div><div class="gallery-year">2019</div></div>
+      </div>
+    </div>
+
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1470813740244-df37b8c1edcb?w=600&q=80" alt="Kinas 5" />
+      <div class="gallery-overlay">
+        <div><div class="gallery-title">Slaptasis Kelias</div><div class="gallery-year">2011</div></div>
+      </div>
+    </div>
+
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?w=600&q=80" alt="Kinas 6" />
+      <div class="gallery-overlay">
+        <div><div class="gallery-title">Muzikos Ritmas</div><div class="gallery-year">2017</div></div>
+      </div>
+    </div>
+
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?w=600&q=80" alt="Kinas 7" />
+      <div class="gallery-overlay">
+        <div><div class="gallery-title">Kelionė į Nežinomą</div><div class="gallery-year">2014</div></div>
+      </div>
+    </div>
+
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=600&q=80" alt="Kinas 8" />
+      <div class="gallery-overlay">
+        <div><div class="gallery-title">Didysis Ekranas</div><div class="gallery-year">2001</div></div>
+      </div>
+    </div>
+
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1542204165-65bf26472b9b?w=600&q=80" alt="Kinas 9" />
+      <div class="gallery-overlay">
+        <div><div class="gallery-title">Miesto Šviesos</div><div class="gallery-year">2020</div></div>
+      </div>
+    </div>
+
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=600&q=80" alt="Kinas 10" />
+      <div class="gallery-overlay">
+        <div><div class="gallery-title">Klasikos Sugrįžimas</div><div class="gallery-year">1999</div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- KONTAKTAI -->
+<section id="kontaktai">
+  <p class="section-label">05 — Kontaktai</p>
+  <h2>Susisiek su mumis</h2>
+  <div class="kontaktai-grid">
+    <div class="contact-block">
+      <h3>Informacija</h3>
+
+      <div class="contact-item">
+        <span class="contact-icon">✉</span>
+        <div>
+          <div style="font-size:0.78rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:4px;">El. paštas</div>
+          <a href="mailto:info@cineworld.lt">info@cineworld.lt</a>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <span class="contact-icon">📍</span>
+        <div>
+          <div style="font-size:0.78rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:4px;">Adresas</div>
+          Vilniaus g. 15, Šiauliai, Lietuva
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <span class="contact-icon">🗺</span>
+        <div>
+          <div style="font-size:0.78rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:4px;">Google Maps</div>
+          <a href="https://maps.google.com/?q=Vilniaus+g+15+Siauliai" target="_blank" rel="noopener">Atidaryti žemėlapyje →</a>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <span class="contact-icon">📱</span>
+        <div>
+          <div style="font-size:0.78rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:4px;">Socialiniai tinklai</div>
+          <div class="social-links">
+            <a class="social-btn" href="https://instagram.com/cineworld.lt" target="_blank" rel="noopener">Instagram</a>
+            <a class="social-btn" href="https://facebook.com/cineworld.lt" target="_blank" rel="noopener">Facebook</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <iframe
+        class="map-frame"
+        title="Lokacija žemėlapyje"
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d35872.17!2d23.3136!3d55.9349!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x46e5e3b3b3b3b3b3%3A0x0!2zU2lhdWxpYWk!5e0!3m2!1slt!2slt!4v1700000000"
+        loading="lazy"
+        allowfullscreen
+      ></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">CineWorld</div>
+  <div class="footer-copy">© 2026 CineWorld. Visos teisės saugomos.</div>
+  <div class="footer-tagline">Kinas – tai gyvenimas kitaip.</div>
+</footer>
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-close" id="lbClose">✕ UŽDARYTI</div>
+  <span class="lightbox-arrow prev" id="lbPrev">&#8249;</span>
+  <img class="lightbox-img" id="lbImg" src="" alt="" />
+  <span class="lightbox-arrow next" id="lbNext">&#8250;</span>
+  <div class="lightbox-caption" id="lbCaption"></div>
+</div>
+
+<script>
+  const items = document.querySelectorAll('.gallery-item');
+  const lightbox = document.getElementById('lightbox');
+  const lbImg    = document.getElementById('lbImg');
+  const lbCaption= document.getElementById('lbCaption');
+  const lbClose  = document.getElementById('lbClose');
+  const lbPrev   = document.getElementById('lbPrev');
+  const lbNext   = document.getElementById('lbNext');
+  let current = 0;
+
+  function openLightbox(index) {
+    current = index;
+    const item = items[index];
+    lbImg.src = item.querySelector('img').src;
+    lbImg.alt = item.querySelector('img').alt;
+    const title = item.querySelector('.gallery-title').textContent;
+    const year  = item.querySelector('.gallery-year').textContent;
+    lbCaption.innerHTML = `<div class="gallery-title">${title}</div><div class="gallery-year">${year}</div>`;
+    lightbox.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function showPrev() {
+    current = (current - 1 + items.length) % items.length;
+    openLightbox(current);
+  }
+
+  function showNext() {
+    current = (current + 1) % items.length;
+    openLightbox(current);
+  }
+
+  items.forEach((item, i) => {
+    item.style.cursor = 'zoom-in';
+    item.addEventListener('click', () => openLightbox(i));
+  });
+
+  lbClose.addEventListener('click', closeLightbox);
+  lbPrev.addEventListener('click', e => { e.stopPropagation(); showPrev(); });
+  lbNext.addEventListener('click', e => { e.stopPropagation(); showNext(); });
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+
+  document.addEventListener('keydown', e => {
+    if (!lightbox.classList.contains('active')) return;
+    if (e.key === 'Escape')     closeLightbox();
+    if (e.key === 'ArrowLeft')  showPrev();
+    if (e.key === 'ArrowRight') showNext();
+  });
+</script>
+
+</body>
+</html>
